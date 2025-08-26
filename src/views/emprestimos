@@ -1,0 +1,78 @@
+<?php
+// This file contains the view logic for managing emprestimos (loans) in the library system.
+
+// Include necessary files
+require_once '../../controllers/EmprestimoController.php';
+
+$emprestimoController = new EmprestimoController();
+
+// Handle form submissions for creating, updating, or deleting emprestimos
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['create'])) {
+        $emprestimoController->createEmprestimo($_POST);
+    } elseif (isset($_POST['update'])) {
+        $emprestimoController->updateEmprestimo($_POST);
+    } elseif (isset($_POST['delete'])) {
+        $emprestimoController->deleteEmprestimo($_POST['id_emprestimo']);
+    }
+}
+
+// Fetch all emprestimos for display
+$emprestimos = $emprestimoController->readEmprestimos();
+?>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Empréstimos</title>
+</head>
+<body>
+    <h1>Gerenciar Empréstimos</h1>
+
+    <form method="POST">
+        <h2>Criar Empréstimo</h2>
+        <label for="id_livro">ID Livro:</label>
+        <input type="number" name="id_livro" required>
+        <label for="id_leitor">ID Leitor:</label>
+        <input type="number" name="id_leitor" required>
+        <label for="data_emprestimo">Data Empréstimo:</label>
+        <input type="date" name="data_emprestimo" required>
+        <label for="data_devolucao">Data Devolução:</label>
+        <input type="date" name="data_devolucao">
+        <button type="submit" name="create">Criar</button>
+    </form>
+
+    <h2>Lista de Empréstimos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>ID Livro</th>
+                <th>ID Leitor</th>
+                <th>Data Empréstimo</th>
+                <th>Data Devolução</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($emprestimos as $emprestimo): ?>
+                <tr>
+                    <td><?php echo $emprestimo['id_emprestimo']; ?></td>
+                    <td><?php echo $emprestimo['id_livro']; ?></td>
+                    <td><?php echo $emprestimo['id_leitor']; ?></td>
+                    <td><?php echo $emprestimo['data_emprestimo']; ?></td>
+                    <td><?php echo $emprestimo['data_devolucao']; ?></td>
+                    <td>
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="id_emprestimo" value="<?php echo $emprestimo['id_emprestimo']; ?>">
+                            <button type="submit" name="delete">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</body>
+</html>

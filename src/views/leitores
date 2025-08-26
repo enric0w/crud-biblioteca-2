@@ -1,0 +1,73 @@
+<?php
+// This file contains the view logic for managing leitores (readers) in the library CRUD application.
+
+// Include the necessary controller
+require_once '../../controllers/LeitorController.php';
+
+$leitorController = new LeitorController();
+
+// Handle form submissions for creating or updating leitores
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['create'])) {
+        $leitorController->createLeitor($_POST);
+    } elseif (isset($_POST['update'])) {
+        $leitorController->updateLeitor($_POST);
+    }
+}
+
+// Fetch all leitores for listing
+$leitores = $leitorController->readLeitores();
+
+// Include the view for listing leitores
+?>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Leitores</title>
+</head>
+<body>
+    <h1>Gerenciar Leitores</h1>
+
+    <form method="POST">
+        <input type="hidden" name="id_leitor" value="<?php echo isset($leitor) ? $leitor['id_leitor'] : ''; ?>">
+        <label for="nome">Nome:</label>
+        <input type="text" name="nome" required>
+        <label for="email">Email:</label>
+        <input type="email" name="email" required>
+        <label for="telefone">Telefone:</label>
+        <input type="text" name="telefone" required>
+        <button type="submit" name="create">Adicionar Leitor</button>
+        <button type="submit" name="update">Atualizar Leitor</button>
+    </form>
+
+    <h2>Lista de Leitores</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Telefone</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($leitores as $leitor): ?>
+                <tr>
+                    <td><?php echo $leitor['id_leitor']; ?></td>
+                    <td><?php echo $leitor['nome']; ?></td>
+                    <td><?php echo $leitor['email']; ?></td>
+                    <td><?php echo $leitor['telefone']; ?></td>
+                    <td>
+                        <a href="edit.php?id=<?php echo $leitor['id_leitor']; ?>">Editar</a>
+                        <a href="delete.php?id=<?php echo $leitor['id_leitor']; ?>">Excluir</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</body>
+</html>

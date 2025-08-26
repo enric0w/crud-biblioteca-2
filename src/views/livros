@@ -1,0 +1,87 @@
+<?php
+// This file contains the view logic for managing livros (books) in the library CRUD application.
+
+// Include necessary files for database connection and LivroController
+require_once '../../config/database.php';
+require_once '../../controllers/LivroController.php';
+
+// Create an instance of LivroController
+$livroController = new LivroController();
+
+// Handle form submissions for creating or updating livros
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['create'])) {
+        $livroController->createLivro($_POST);
+    } elseif (isset($_POST['update'])) {
+        $livroController->updateLivro($_POST);
+    }
+}
+
+// Fetch livros for listing
+$livros = $livroController->readLivros();
+
+// Fetch authors for the dropdown in the create/update form
+$autores = $livroController->getAutors();
+
+// Display the list of livros
+?>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Livros</title>
+</head>
+<body>
+    <h1>Livros</h1>
+
+    <form method="POST">
+        <h2>Criar/Atualizar Livro</h2>
+        <input type="hidden" name="id_livro" value="<?php echo isset($livro) ? $livro['id_livro'] : ''; ?>">
+        <label>Título:</label>
+        <input type="text" name="titulo" required>
+        <label>Gênero:</label>
+        <input type="text" name="genero" required>
+        <label>Ano de Publicação:</label>
+        <input type="number" name="ano_publicacao" min="1501" max="<?php echo date('Y'); ?>" required>
+        <label>Autor:</label>
+        <select name="id_autor" required>
+            <?php foreach ($autores as $autor): ?>
+                <option value="<?php echo $autor['id_autor']; ?>"><?php echo $autor['nome']; ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button type="submit" name="create">Criar</button>
+        <button type="submit" name="update">Atualizar</button>
+    </form>
+
+    <h2>Lista de Livros</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Gênero</th>
+                <th>Ano de Publicação</th>
+                <th>Autor</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($livros as $livro): ?>
+                <tr>
+                    <td><?php echo $livro['id_livro']; ?></td>
+                    <td><?php echo $livro['titulo']; ?></td>
+                    <td><?php echo $livro['genero']; ?></td>
+                    <td><?php echo $livro['ano_publicacao']; ?></td>
+                    <td><?php echo $livro['nome_autor']; ?></td>
+                    <td>
+                        <a href="edit.php?id=<?php echo $livro['id_livro']; ?>">Editar</a>
+                        <a href="delete.php?id=<?php echo $livro['id_livro']; ?>">Excluir</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</body>
+</html>
